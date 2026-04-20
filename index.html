@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Land Battle Simulator</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { background: #000; overflow: hidden; font-family: monospace; }
+    canvas { display: block; }
+    #howItWorks {
+      position: fixed;
+      top: auto;
+      bottom: 16px;
+      right: 16px;
+      width: min(340px, calc(100vw - 32px));
+      max-height: calc(100vh - 32px);
+      overflow: auto;
+      background: rgba(8, 14, 12, 0.86);
+      border: 1px solid rgba(255,255,255,0.14);
+      border-radius: 12px;
+      color: #e7efe8;
+      backdrop-filter: blur(8px);
+      box-shadow: 0 12px 40px rgba(0,0,0,0.28);
+      z-index: 20;
+    }
+    #howItWorks summary {
+      cursor: pointer;
+      list-style: none;
+      padding: 14px 16px;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      color: #f3f7f4;
+    }
+    #howItWorks summary::-webkit-details-marker { display: none; }
+    #howItWorksContent {
+      padding: 0 16px 16px;
+      font-size: 12px;
+      line-height: 1.45;
+    }
+    #howItWorksContent h3 {
+      margin: 12px 0 6px;
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: #97e3b1;
+    }
+    #howItWorksContent p {
+      margin: 0 0 8px;
+      color: #d5ddd6;
+    }
+    #howItWorksContent .live {
+      padding: 8px 10px;
+      margin: 8px 0;
+      border-radius: 8px;
+      background: rgba(255,255,255,0.05);
+      color: #edf5ee;
+    }
+    #unitInspector {
+      position: fixed;
+      left: 16px;
+      bottom: 16px;
+      width: min(320px, calc(100vw - 32px));
+      background: rgba(12, 12, 12, 0.86);
+      border: 1px solid rgba(255,255,255,0.15);
+      border-radius: 12px;
+      color: #edf5ee;
+      padding: 12px 14px;
+      z-index: 22;
+      box-shadow: 0 12px 34px rgba(0,0,0,0.26);
+      backdrop-filter: blur(8px);
+      font-size: 12px;
+      line-height: 1.45;
+    }
+    #unitInspector h3 {
+      margin: 0 0 8px;
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: #f0e58a;
+    }
+    @media (max-width: 900px) {
+      #howItWorks {
+        top: auto;
+        bottom: 12px;
+        right: 12px;
+        width: min(360px, calc(100vw - 24px));
+        max-height: 45vh;
+      }
+      #unitInspector {
+        left: 12px;
+        bottom: 12px;
+        width: min(340px, calc(100vw - 24px));
+      }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="battleCanvas"></canvas>
+  <aside id="unitInspector">
+    <h3>Unit Inspector</h3>
+    <div id="selectedUnitSticky">Click a unit to inspect its state, morale, target, and command reach.</div>
+  </aside>
+  <details id="howItWorks">
+    <summary>How This Works</summary>
+    <div id="howItWorksContent">
+      <div class="live">
+        <div><strong>Red:</strong> <span id="infoRed">Line · Hold Line</span></div>
+        <div><strong>Blue:</strong> <span id="infoBlue">Line · Hold Line</span></div>
+      </div>
+      <div class="live">
+        <div><strong>Selected Unit</strong></div>
+        <div id="selectedUnitInfo">Click a unit to inspect its state, morale, target, and command reach.</div>
+      </div>
+      <h3>Formations</h3>
+      <p>Each army spawns in a formation shape. Slots move with the army centroid, so units try to hold their place in the line instead of dissolving into a blob.</p>
+      <h3>Ranks</h3>
+      <p>Front ranks engage first, support ranks close gaps, and rear ranks stay tighter unless the battle opens up.</p>
+      <h3>Spacing And Locking</h3>
+      <p>Allies repel each other slightly to keep shoulder room. Once a unit commits to a nearby enemy, it tries to stay on that opponent instead of retargeting every frame.</p>
+      <h3>Flanks And Charges</h3>
+      <p>Outer-edge units can wrap around when the line has room. Strong forward runs can become charges that deal a burst on impact.</p>
+      <h3>Morale</h3>
+      <p>Army morale still matters, but units also react locally to deaths, flanking pressure, command shouts, and nearby momentum swings.</p>
+      <h3>Generals</h3>
+      <p>If the general is alive, they occasionally shout a command based on how the battle is going. Commands only affect nearby troops inside the visible shout ring. If the general dies, those command boosts stop immediately and that side stops using formation discipline.</p>
+      <h3>Debug Visuals</h3>
+      <p>Press <strong>G</strong> to show or hide slot markers, target lines, command radius rings, and charge highlights so you can diagnose movement bugs during the fight.</p>
+      <p>Press <strong>[</strong> to slow the simulation and <strong>]</strong> to speed it up for close analysis.</p>
+      <p>Colored lines to faint dots show where a unit's formation slot is trying to pull it. Faint white lines show active target links, and brighter white lines mean the target is lock-engaged.</p>
+    </div>
+  </details>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/matter-js/0.19.0/matter.min.js"></script>
+  <script src="main.js?v=12"></script>
+</body>
+</html>

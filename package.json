@@ -1,4 +1,7 @@
 {
+  "scripts": {
+    "campaign:analyze": "node scripts/campaign_insights.js"
+  },
   "dependencies": {
     "playwright": "^1.59.1"
   }
